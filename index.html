@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Login Guard by Axiomyra</title>
+<meta name="description" content="Reads an hour of logins one at a time and stops the ones that look like an attack.">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#26215C;--panel:#3C3489;--ink:#EEEDFE;--soft:#CECBF6;--teal:#5DCAA5;--hot:#FF7D5C;--violet:#7F77DD}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1.05rem/1.6 "Space Grotesk",system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:24px 20px 56px}a{color:var(--teal)}
+.brand{display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none;min-height:44px}.brand svg{width:30px}
+h1{font:600 clamp(2.2rem,6vw,3.6rem)/1.05 Syne,system-ui,sans-serif;letter-spacing:-.02em;margin:20px 0 10px}h2{font:600 1.4rem/1.2 Syne,system-ui,sans-serif;margin:0 0 8px}
+.lead{max-width:60ch;color:var(--soft);margin:0 0 24px}.demo{display:grid;gap:28px;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start}
+@media(max-width:760px){.demo{grid-template-columns:minmax(0,1fr)}}canvas{width:100%;height:auto;display:block;border-radius:14px;background:#1D1949}
+button,input,textarea{font:inherit;border-radius:10px;border:2px solid var(--violet);background:transparent;color:var(--ink);padding:10px 16px;min-height:46px}
+button{cursor:pointer}button.main{background:var(--teal);border-color:var(--teal);color:#1B1745}button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}.big{font:600 2.4rem/1.1 Syne,system-ui,sans-serif;color:var(--teal);margin:0}.big.bad{color:var(--hot)}.small{color:var(--soft);margin:0 0 18px}
+input,textarea{width:100%}label{display:block;margin:0 0 6px}textarea{min-height:220px;font-size:.95rem}ul{padding-left:1.1em;margin:0 0 18px}footer{margin-top:40px;color:var(--soft)}
+</style>
+</head>
+<body>
+<main>
+<a class="brand" href="https://www.axiomyra.workers.dev"><svg viewBox="10 10 80 82" aria-hidden="true"><path d="M16 84 50 18 84 84" fill="none" stroke="#EEEDFE" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/><circle cx="50" cy="70" r="10" fill="#5DCAA5"/></svg>axiomyra</a>
+<h1>Login Guard</h1>
+<p class="lead">Reads an hour of logins one at a time and stops the ones that look like an attack.</p>
+<div class="demo"><canvas width="720" height="720" role="img" aria-label="Logins over one hour, shown as dots; stopped logins are orange"></canvas><div><div class="row"><button class="main" id="new">Run another hour</button></div><p class="big" id="n">0</p><p class="small">logins checked</p><h2>Alerts</h2><div aria-live="polite"><ul id="al"></ul></div><h2>How it works</h2><p>Each dot is a login. Time runs from left to right, and each row is one address. Six wrong passwords for one account in a minute, one address failing on six accounts in two minutes, or a journey faster than a plane raises an alert and blocks that address.</p></div></div>
+<footer>All data here is made up. The code is free to use under the MIT licence: <a href="https://github.com/axiomyra/login-guard">see it on GitHub</a>.</footer>
+</main>
+<script src="login-guard.js"></script>
+<script>
+const cv=document.querySelector('canvas'),g=cv?cv.getContext('2d'):null,$=s=>document.querySelector(s),TEAL='#5DCAA5',HOT='#FF7D5C',PALE='#EEEDFE',VIOLET='#7F77DD';
+const L=LoginGuard;let seed=11,run=0;
+$('#new').onclick=()=>{const me=++run,ev=L.hour(++seed),gd=new L.Guard(),ips=[...new Set(ev.map(e=>e.ip))].sort((a,b)=>(+a.split('.')[3]*37%64)-(+b.split('.')[3]*37%64)),t0=performance.now(),still=matchMedia('(prefers-reduced-motion: reduce)').matches;let i=0;$('#al').textContent='';g.clearRect(0,0,720,720);(function f(){if(me!==run)return;const now=still?3600:(performance.now()-t0)/9000*3600;while(i<ev.length&&ev[i].time<=now){const e=ev[i++],r=gd.check(e),bad=typeof r==='object'||r==='blocked',x=12+e.time/3600*690,y=14+ips.indexOf(e.ip)/ips.length*700;g.fillStyle=bad||!e.ok?HOT:TEAL;g.globalAlpha=bad?1:.75;g.beginPath();g.arc(x,y,bad?5:3.5,0,7);g.fill();if(typeof r==='object'){g.globalAlpha=1;g.strokeStyle=PALE;g.lineWidth=3;g.beginPath();g.arc(x,y,14,0,7);g.stroke();const li=document.createElement('li');li.textContent=r.type+': '+r.why;$('#al').append(li)}}$('#n').textContent=i.toLocaleString('en');if(i<ev.length)requestAnimationFrame(f)})()};
+$('#new').onclick();
+</script>
+</body>
+</html>
